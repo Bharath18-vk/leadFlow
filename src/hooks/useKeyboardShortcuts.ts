@@ -25,7 +25,7 @@ export function useKeyboardShortcuts({
       const target = e.target as HTMLElement | null;
       if (!target) return;
 
-      const tagName = target.tagName.toUpperCase();
+      const tagName = target.tagName?.toUpperCase();
       const isInput =
         tagName === 'INPUT' ||
         tagName === 'TEXTAREA' ||
@@ -42,7 +42,7 @@ export function useKeyboardShortcuts({
       }
 
       // Check key actions
-      switch (e.key.toLowerCase()) {
+      switch ((e.key || '').toLowerCase()) { // Chrome autofill sends keydown without a key
         case 'n':
           if (onNextLead) {
             e.preventDefault();

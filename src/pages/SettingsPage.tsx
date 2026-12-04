@@ -576,12 +576,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
           <span
             className={`text-xs font-mono font-medium px-2.5 py-1 rounded-sm border ${
-              integrityReport.warningsCount > 0
+              integrityReport.issuesCount > 0
                 ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800'
                 : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
             }`}
           >
-            {integrityReport.warningsCount === 0 ? '100% Healthy' : `${integrityReport.warningsCount} Warnings`}
+            {integrityReport.issuesCount === 0 ? '100% Healthy' : `${integrityReport.issuesCount} to check`}
           </span>
         </div>
 

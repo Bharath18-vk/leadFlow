@@ -18,11 +18,28 @@ import type { Lead, LeadFilterState, LeadStatus, DashboardStats, ImportSummary }
 import { DEMO_LEADS } from './data/demoLeads';
 import { isDuplicate } from './services/duplicateDetector';
 import { exportLeadsToExcel } from './services/excelParser';
+import { getConversionMetrics } from './lib/analytics';
 import { normalizePhoneForWhatsApp, openWhatsAppChat } from './lib/whatsapp';
 import { getTodayLocalDateString, getFollowUpUrgency } from './lib/dateUtils';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useTheme } from './hooks/useTheme';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
+
+// Timestamps a status change must record. Any status past 'New' means the lead was contacted,
+// so jumping straight to e.g. 'Replied' still counts toward contact and reply rates.
+const MILESTONE_FIELD: Partial<Record<LeadStatus, keyof Lead>> = {
+  Replied: 'repliedAt', Interested: 'interestedAt', 'Demo Sent': 'demoSentAt', Won: 'wonAt', Lost: 'lostAt',
+};
+function milestoneUpdates(lead: Lead | undefined, status: LeadStatus, now: string): Partial<Lead> {
+  const updates: Partial<Lead> = {};
+  if (status !== 'New' && !lead?.contactedAt) {
+    updates.contactedAt = now;
+    updates.lastContactedAt = now;
+  }
+  const field = MILESTONE_FIELD[status];
+  if (field && !lead?.[field]) (updates as Record<string, string>)[field] = now;
+  return updates;
+}
 
 const DEFAULT_FILTERS: LeadFilterState = {
   search: '',
@@ -205,14 +222,9 @@ export function App() {
     });
 
     const total = leads.length;
-    // Conversion funnel metrics
-    const contactRate = total > 0 ? Math.round((contactedLeads / total) * 100) : 0;
-    const replyRate = contactedLeads > 0 ? Math.round((repliedLeads / contactedLeads) * 100) : 0;
-    const interestRate = repliedLeads > 0 ? Math.round((interestedLeads / repliedLeads) * 100) : 0;
-    const demoRate = interestedLeads > 0 ? Math.round((demoSentLeads / interestedLeads) * 100) : 0;
-    const winRate = demoSentLeads > 0 ? Math.round((wonLeads / demoSentLeads) * 100) : 0;
-
-    const responseRate = contactedLeads > 0 ? replyRate : null;
+    // Funnel counts leads that passed each stage (an 'Interested' lead was also contacted and replied).
+    const { contacted, contactRate, replyRate, interestRate, demoRate, winRate } = getConversionMetrics(leads);
+    const responseRate = contacted > 0 ? replyRate : null;
 
     return {
       totalLeads: total,
@@ -252,21 +264,7 @@ export function App() {
     const now = new Date().toISOString();
     const updates: Partial<Lead> = { status: newStatus };
 
-    // Record milestone timestamps if not previously set
-    if (newStatus === 'Contacted' && !targetLead?.contactedAt) {
-      updates.contactedAt = now;
-      updates.lastContactedAt = now;
-    } else if (newStatus === 'Replied' && !targetLead?.repliedAt) {
-      updates.repliedAt = now;
-    } else if (newStatus === 'Interested' && !targetLead?.interestedAt) {
-      updates.interestedAt = now;
-    } else if (newStatus === 'Demo Sent' && !targetLead?.demoSentAt) {
-      updates.demoSentAt = now;
-    } else if (newStatus === 'Won' && !targetLead?.wonAt) {
-      updates.wonAt = now;
-    } else if (newStatus === 'Lost' && !targetLead?.lostAt) {
-      updates.lostAt = now;
-    }
+    Object.assign(updates, milestoneUpdates(targetLead, newStatus, now));
 
     const updated = storage.updateLead(leadId, updates);
     if (updated) {
@@ -307,22 +305,7 @@ export function App() {
     const finalUpdates: Partial<Lead> = { ...updates };
 
     // Record milestone timestamps if status is updated via handleUpdateLead
-    if (updates.status) {
-      if (updates.status === 'Contacted' && !targetLead?.contactedAt) {
-        finalUpdates.contactedAt = now;
-        finalUpdates.lastContactedAt = now;
-      } else if (updates.status === 'Replied' && !targetLead?.repliedAt) {
-        finalUpdates.repliedAt = now;
-      } else if (updates.status === 'Interested' && !targetLead?.interestedAt) {
-        finalUpdates.interestedAt = now;
-      } else if (updates.status === 'Demo Sent' && !targetLead?.demoSentAt) {
-        finalUpdates.demoSentAt = now;
-      } else if (updates.status === 'Won' && !targetLead?.wonAt) {
-        finalUpdates.wonAt = now;
-      } else if (updates.status === 'Lost' && !targetLead?.lostAt) {
-        finalUpdates.lostAt = now;
-      }
-    }
+    if (updates.status) Object.assign(finalUpdates, milestoneUpdates(targetLead, updates.status, now));
 
     const updated = storage.updateLead(leadId, finalUpdates);
     if (updated) {

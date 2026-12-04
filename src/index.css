@@ -170,7 +170,9 @@
 
 /* Tab page transition */
 .page-enter {
-  animation: page-slide-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  /* No `forwards`: a kept transform makes this the containing block for position:fixed
+     children, so the lead drawer stretched to the full list height instead of the screen. */
+  animation: page-slide-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes page-slide-in {

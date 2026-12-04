@@ -65,7 +65,7 @@ export function renderTemplate(templateContent: string, lead?: Partial<Lead> | n
   if (!lead) {
     // Return sample rendered text if no lead provided
     return templateContent
-      .replace(/\{\{business_name\}\}/gi, 'Studio One Interiors')
+      .replace(/\{\{business_?name\}\}/gi, 'Studio One Interiors')
       .replace(/\{\{city\}\}/gi, 'Bangalore')
       .replace(/\{\{category\}\}/gi, 'interior designer')
       .replace(/\{\{rating\}\}/gi, '4.8')
@@ -85,7 +85,7 @@ export function renderTemplate(templateContent: string, lead?: Partial<Lead> | n
   const neighborhood = lead.neighborhood?.trim() || lead.city?.trim() || 'your area';
 
   return templateContent
-    .replace(/\{\{business_name\}\}/gi, businessName)
+    .replace(/\{\{business_?name\}\}/gi, businessName)
     .replace(/\{\{city\}\}/gi, city)
     .replace(/\{\{category\}\}/gi, category)
     .replace(/\{\{rating\}\}/gi, rating)
