@@ -1,11 +1,12 @@
 import React from 'react';
-import { UploadCloud, Download, Menu, Sparkles, Globe } from 'lucide-react';
+import { UploadCloud, Download, Menu, Sparkles, Globe, MapPin } from 'lucide-react';
 import { ThemeToggle } from '../ui/ThemeToggle';
 
 interface TopHeaderProps {
   title: string;
   subtitle?: string;
   onOpenImport: () => void;
+  onOpenFindLeads: () => void;
   onLoadDemo: () => void;
   onExport: () => void;
   onToggleMobileMenu?: () => void;
@@ -17,6 +18,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   title,
   subtitle,
   onOpenImport,
+  onOpenFindLeads,
   onLoadDemo,
   onExport,
   onToggleMobileMenu,
@@ -81,10 +83,19 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
           <button
             onClick={onOpenImport}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-md transition-all active:scale-[0.98] shadow-sm shadow-emerald-600/20"
+            title="Import leads from an Excel or CSV file"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-md transition-all active:scale-[0.98] bg-white dark:bg-zinc-900"
           >
             <UploadCloud className="w-3.5 h-3.5" strokeWidth={1.5} />
-            <span>Import Excel</span>
+            <span className="hidden sm:inline">Import Excel</span>
+          </button>
+
+          <button
+            onClick={onOpenFindLeads}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-md transition-all active:scale-[0.98] shadow-sm shadow-emerald-600/20"
+          >
+            <MapPin className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <span>Find Clients</span>
           </button>
         </div>
       </div>

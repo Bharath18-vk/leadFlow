@@ -10,6 +10,7 @@ import { AnalyticsPage } from './pages/AnalyticsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TemplatesPage } from './pages/TemplatesPage';
 import { ImportModal } from './components/import/ImportModal';
+import { FindLeadsModal } from './components/import/FindLeadsModal';
 import { ImportSummaryDialog } from './components/import/ImportSummaryDialog';
 import { LegalModal, type LegalDocType } from './components/legal/LegalModal';
 import { storage } from './lib/storage';
@@ -64,6 +65,7 @@ export function App() {
 
   // Modals, dialogs & toasts
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isFindLeadsOpen, setIsFindLeadsOpen] = useState(false);
   const [importSummary, setImportSummary] = useState<ImportSummary | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [legalModalOpen, setLegalModalOpen] = useState(false);
@@ -592,6 +594,7 @@ export function App() {
           title={headerMeta.title}
           subtitle={headerMeta.subtitle}
           onOpenImport={() => setIsImportModalOpen(true)}
+          onOpenFindLeads={() => setIsFindLeadsOpen(true)}
           onLoadDemo={handleLoadDemo}
           onExport={handleExportLeads}
           onToggleMobileMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -605,6 +608,7 @@ export function App() {
               leads={leads}
               stats={stats}
               onOpenImport={() => setIsImportModalOpen(true)}
+              onOpenFindLeads={() => setIsFindLeadsOpen(true)}
               onLoadDemo={handleLoadDemo}
               onNavigateToLeads={(tier) => {
                 if (tier) {
@@ -742,6 +746,13 @@ export function App() {
       <ImportModal
         isOpen={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}
+        existingLeads={leads}
+        onImportSuccess={handleImportSuccess}
+      />
+
+      <FindLeadsModal
+        isOpen={isFindLeadsOpen}
+        onClose={() => setIsFindLeadsOpen(false)}
         existingLeads={leads}
         onImportSuccess={handleImportSuccess}
       />

@@ -1,5 +1,5 @@
 import React from 'react';
-import { UploadCloud, ArrowRight, Layers, AlertCircle } from 'lucide-react';
+import { UploadCloud, ArrowRight, Layers, AlertCircle, MapPin } from 'lucide-react';
 import type { Lead, DashboardStats, LeadStatus } from '../types/lead';
 import { StatCards } from '../components/dashboard/StatCards';
 import { TierDistribution } from '../components/dashboard/TierDistribution';
@@ -16,6 +16,7 @@ interface DashboardPageProps {
   leads: Lead[];
   stats: DashboardStats;
   onOpenImport: () => void;
+  onOpenFindLeads: () => void;
   onLoadDemo: () => void;
   onNavigateToLeads: (filterTier?: string) => void;
   onNavigateToQueue: () => void;
@@ -34,6 +35,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   leads,
   stats,
   onOpenImport,
+  onOpenFindLeads,
   onLoadDemo,
   onNavigateToLeads,
   onNavigateToQueue,
@@ -60,7 +62,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             LeadFlow Sales Console
           </h1>
           <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 max-w-xl mx-auto leading-relaxed">
-            Organize spreadsheet prospects from scrapers or Google Maps, prioritize high-reputation accounts, and dispatch personalized WhatsApp messages at safe human intervals.
+            Find businesses on Google Maps that have no website, then send each one a personal WhatsApp message. Start by finding your first clients.
           </p>
         </div>
 
@@ -68,11 +70,20 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <Button
             size="lg"
             variant="primary"
-            onClick={onLoadDemo}
-            icon={<Layers className="w-4 h-4" strokeWidth={1.5} />}
-            className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 px-6 py-2.5 text-xs font-semibold cursor-pointer"
+            onClick={onOpenFindLeads}
+            icon={<MapPin className="w-4 h-4" strokeWidth={1.5} />}
+            className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 px-6 py-3 text-sm font-semibold cursor-pointer"
           >
-            Load 10 Bangalore Sample Leads
+            Find Clients on Google Maps
+          </Button>
+          <Button
+            size="lg"
+            variant="outline"
+            onClick={onLoadDemo}
+            icon={<Layers className="w-4 h-4 text-zinc-500" strokeWidth={1.5} />}
+            className="w-full sm:w-auto px-6 py-2.5 text-xs font-medium cursor-pointer"
+          >
+            Try with sample leads
           </Button>
           <Button
             size="lg"
@@ -94,9 +105,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </span>
               <span className="text-xs text-zinc-400 font-mono">Input</span>
             </div>
-            <h2 className="text-xs font-bold text-zinc-900 dark:text-zinc-100">Spreadsheet Ingestion</h2>
+            <h2 className="text-xs font-bold text-zinc-900 dark:text-zinc-100">Find Clients</h2>
             <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
-              Auto-parses business names, phones, Google ratings, and review counts with automatic deduplication.
+              Pick a city and business type. LeadFlow finds well-rated businesses on Google Maps that have no website, with a ready message for each.
             </p>
           </div>
 
